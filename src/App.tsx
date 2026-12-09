@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 const whatsappUrl = "https://wa.link/x3pycu";
 
@@ -208,10 +208,15 @@ function ServiceIcon({ type }: { type: "site" | "landing" | "system" }) {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const spotlightRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const updateVisibility = () => setShowBackToTop(window.scrollY >= window.innerHeight);
+    const updateVisibility = () => {
+      setHasScrolled(window.scrollY > 24);
+      setShowBackToTop(window.scrollY >= window.innerHeight);
+    };
 
     updateVisibility();
     window.addEventListener("scroll", updateVisibility, { passive: true });
@@ -223,15 +228,63 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("is-revealing");
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: "0px 0px 24px" });
+
+    for (const element of document.querySelectorAll("[data-reveal]")) {
+      if (element.getBoundingClientRect().top >= window.innerHeight) observer.observe(element);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const spotlight = spotlightRef.current;
+    if (!spotlight) return;
+
+    const pointerMotion = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const hideSpotlight = () => spotlight.classList.remove("is-active");
+    const moveSpotlight = (event: PointerEvent) => {
+      if (!pointerMotion.matches || event.pointerType !== "mouse") {
+        hideSpotlight();
+        return;
+      }
+
+      spotlight.style.setProperty("--cursor-x", `${event.clientX}px`);
+      spotlight.style.setProperty("--cursor-y", `${event.clientY}px`);
+      spotlight.classList.add("is-active");
+    };
+
+    window.addEventListener("pointermove", moveSpotlight, { passive: true });
+    document.documentElement.addEventListener("pointerleave", hideSpotlight);
+    window.addEventListener("blur", hideSpotlight);
+
+    return () => {
+      window.removeEventListener("pointermove", moveSpotlight);
+      document.documentElement.removeEventListener("pointerleave", hideSpotlight);
+      window.removeEventListener("blur", hideSpotlight);
+    };
+  }, []);
+
   return (
     <main>
-      <header className="site-header">
+      <div className="cursor-spotlight" ref={spotlightRef} aria-hidden="true" />
+      <header className={`site-header${hasScrolled ? " is-scrolled" : ""}`}>
         <div className="container nav-wrap">
           <a aria-label="InovaWeb Designs, início" className="brand" href="#inicio">
             <img alt="InovaWeb Designs" src="/assets/inovaweb-logo.png" />
           </a>
 
           <button
+            aria-controls="site-navigation"
             aria-expanded={menuOpen}
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
             className={`menu-toggle ${menuOpen ? "is-open" : ""}`}
@@ -242,7 +295,7 @@ function App() {
             <span />
           </button>
 
-          <nav className={menuOpen ? "is-open" : ""}>
+          <nav id="site-navigation" aria-label="Navegação principal" className={menuOpen ? "is-open" : ""}>
             <a href="#sobre" onClick={() => setMenuOpen(false)}>Sobre</a>
             <a href="#servicos" onClick={() => setMenuOpen(false)}>Serviços</a>
             <a href="#projetos" onClick={() => setMenuOpen(false)}>Projetos</a>
@@ -305,7 +358,7 @@ function App() {
 
       <section className="section services" id="servicos">
         <div className="container">
-          <div className="section-heading split-heading">
+          <div className="section-heading split-heading" data-reveal>
             <div>
               <div className="eyebrow"><span /> Nossos serviços</div>
               <h2>Do site institucional<br /><em>ao sistema sob medida.</em></h2>
@@ -317,21 +370,21 @@ function App() {
           </div>
 
           <div className="service-grid">
-            <article className="service-card">
+            <article className="service-card" data-reveal>
               <div className="service-number">01</div>
               <div className="service-icon"><ServiceIcon type="site" /></div>
               <h3>Sites profissionais</h3>
               <p>Mostre seus serviços e facilite o contato com um site que funciona bem no celular.</p>
               <a href={whatsappUrl} rel="noreferrer" target="_blank">Quero um site <ArrowUpRight size={16} /></a>
             </article>
-            <article className="service-card featured">
+            <article className="service-card featured" data-reveal>
               <div className="service-number">02</div>
               <div className="service-icon"><ServiceIcon type="landing" /></div>
               <h3>Landing pages</h3>
               <p>Divulgue campanhas e lançamentos em páginas que facilitam o cadastro ou o pedido de orçamento.</p>
               <a href={whatsappUrl} rel="noreferrer" target="_blank">Quero uma landing page <ArrowUpRight size={16} /></a>
             </article>
-            <article className="service-card">
+            <article className="service-card" data-reveal>
               <div className="service-number">03</div>
               <div className="service-icon"><ServiceIcon type="system" /></div>
               <h3>Sistemas web</h3>
@@ -343,7 +396,7 @@ function App() {
       </section>
 
       <section className="section about" id="sobre">
-        <div className="container about-grid">
+        <div className="container about-grid" data-reveal>
           <div className="about-visual">
             <div className="about-panel">
               <div className="panel-label">NOSSOS CRITÉRIOS</div>
@@ -382,7 +435,7 @@ function App() {
 
       <section className="section projects" id="projetos">
         <div className="container">
-          <div className="section-heading projects-heading">
+          <div className="section-heading projects-heading" data-reveal>
             <div>
               <div className="eyebrow eyebrow-light"><span /> Projetos selecionados</div>
               <h2>Sites que criamos<br /><em>para nossos clientes.</em></h2>
@@ -395,7 +448,7 @@ function App() {
 
           <ul className="project-grid" role="list">
             {projects.map((project, index) => (
-              <li className="project-card" key={project.name}>
+              <li className="project-card" data-reveal key={project.name}>
                 <a
                   aria-label={project.url ? `Visitar o site de ${project.name}` : `Pedir um orçamento para um projeto como ${project.name}`}
                   className={`project-image project-tone-${project.tone}`}
@@ -430,11 +483,11 @@ function App() {
 
       <section className="section process" id="processo">
         <div className="container">
-          <div className="process-heading">
+          <div className="process-heading" data-reveal>
             <div className="eyebrow"><span /> Como trabalhamos</div>
             <h2>Da primeira conversa<br /><em>ao lançamento do site.</em></h2>
           </div>
-          <div className="process-grid">
+          <div className="process-grid" data-reveal>
             {[
               ["01", "Descoberta", "Entendemos seu negócio, quem você quer alcançar e o que o site precisa fazer."],
               ["02", "Planejamento", "Definimos as páginas, o conteúdo e os recursos necessários para o projeto."],
@@ -453,7 +506,7 @@ function App() {
       </section>
 
       <section className="section faq" id="faq" aria-labelledby="faq-title">
-        <div className="container faq-layout">
+        <div className="container faq-layout" data-reveal>
           <div>
             <div className="eyebrow"><span /> FAQ</div>
             <h2 id="faq-title">Perguntas <em>frequentes</em></h2>
@@ -467,7 +520,7 @@ function App() {
       </section>
 
       <section className="cta-section" id="contato">
-        <div className="container cta-box">
+        <div className="container cta-box" data-reveal>
           <div className="cta-orbit" />
           <div className="cta-content">
             <div className="eyebrow eyebrow-light"><span /> Entre em contato</div>
