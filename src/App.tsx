@@ -1,6 +1,41 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 const whatsappUrl = "https://wa.link/x3pycu";
+
+const socialLinks = [
+  {
+    name: "Facebook",
+    url: "https://www.facebook.com/inovawebdesigns",
+    icon: <path fill="currentColor" d="M14 21v-8h3l.5-3H14V8.2c0-.9.3-1.2 1.3-1.2H18V4h-2.4C12.6 4 11 5.7 11 8.4V10H8v3h3v8z" />,
+  },
+  {
+    name: "Instagram",
+    url: "https://www.instagram.com/inovawebdesigns/",
+    icon: (
+      <>
+        <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" stroke="currentColor" strokeWidth="1.8" />
+        <circle cx="12" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.8" />
+        <circle cx="17" cy="7" r="1" fill="currentColor" />
+      </>
+    ),
+  },
+  {
+    name: "WhatsApp",
+    url: whatsappUrl,
+    icon: (
+      <>
+        <path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5l-4.4 1.3 1.3-4.3a8.5 8.5 0 1 1 15.7-4.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+        <path fill="currentColor" d="M8.9 7.5c.3-.1.6 0 .7.3l1 2c.1.3 0 .5-.2.7l-.6.6c.6 1 1.6 1.9 2.7 2.4l.6-.7c.2-.2.4-.3.7-.1l1.9.9c.3.1.4.4.4.7-.1 1-.9 1.6-1.9 1.6-2.1 0-5.1-2.4-6.2-4.4-.8-1.4-1-3.4.9-4Z" />
+      </>
+    ),
+  },
+];
+
+const solutions = [
+  { name: "Orçamento personalizado", url: whatsappUrl },
+  { name: "Preciso de um sistema", url: "https://wa.link/el5knl" },
+  { name: "Google Meu Negócio", url: "https://wa.link/sol35r" },
+];
 
 const faqs = [
   {
@@ -17,11 +52,14 @@ const faqs = [
   },
 ];
 
+const mindeloScreenshot = "/assets/projects/educacao-adventista-mindelo.webp";
+
 const projects = [
   {
     name: "Escola Adventista – Mindelo",
     type: "Site institucional de ensino",
-    image: "/assets/projects/educacao-adventista-mindelo.webp",
+    image: mindeloScreenshot,
+    heroImage: mindeloScreenshot,
     tone: "sand",
     url: "https://mindelo.educacaoadventista.cv",
   },
@@ -37,7 +75,6 @@ const projects = [
     name: "Salve Bela",
     type: "Cuidado e limpeza",
     image: "/assets/projects/salve-bela.png",
-    heroImage: "/assets/projects/salve-bela-hero.webp",
     tone: "rose",
     url: "https://salvebela.com.br",
   },
@@ -95,6 +132,47 @@ function CheckIcon() {
         strokeWidth="2.2"
       />
     </svg>
+  );
+}
+
+function SocialLinks() {
+  return (
+    <ul className="social-links" aria-label="Redes sociais e WhatsApp da InovaWeb">
+      {socialLinks.map(({ name, url, icon }) => (
+        <li key={name}>
+          <a href={url} target="_blank" rel="noreferrer" aria-label={`${name} da InovaWeb`}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+              {icon}
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function FaqItem({ question, answer }: { question: string; answer: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const answerId = useId();
+
+  return (
+    <div className="faq-item">
+      <button
+        className="faq-question"
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={answerId}
+        onClick={() => setIsOpen((open) => !open)}
+      >
+        {question}
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" width="20" height="20">
+          <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <div className="faq-answer" id={answerId} aria-hidden={!isOpen}>
+        <div><p>{answer}</p></div>
+      </div>
+    </div>
   );
 }
 
@@ -219,13 +297,9 @@ function App() {
             ))}
           </div>
         </div>
-        <div className="container hero-proof">
-          <p>Do planejamento à publicação</p>
-          <div>
-            <span><CheckIcon /> Planejamento sob medida</span>
-            <span><CheckIcon /> Para celular e computador</span>
-            <span><CheckIcon /> Atenção à velocidade</span>
-          </div>
+        <div className="container hero-socials">
+          <p>Acompanhe a InovaWeb</p>
+          <SocialLinks />
         </div>
       </section>
 
@@ -386,15 +460,7 @@ function App() {
           </div>
           <div className="faq-list">
             {faqs.map(({ question, answer }) => (
-              <details className="faq-item" key={question}>
-                <summary>
-                  {question}
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" width="20" height="20">
-                    <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </summary>
-                <p>{answer}</p>
-              </details>
+              <FaqItem key={question} question={question} answer={answer} />
             ))}
           </div>
         </div>
@@ -420,9 +486,16 @@ function App() {
           <div className="footer-brand">
             <img alt="InovaWeb Designs" src="/assets/inovaweb-logo.png" />
             <p>Sites, landing pages e<br />sistemas web para empresas.</p>
+            <SocialLinks />
           </div>
           <div className="footer-links">
             <div><strong>Navegação</strong><a href="#sobre">Sobre</a><a href="#servicos">Serviços</a><a href="#projetos">Projetos</a></div>
+            <div className="footer-solutions">
+              <strong>Soluções</strong>
+              {solutions.map(({ name, url }) => (
+                <a key={url} href={url} target="_blank" rel="noreferrer">{name}</a>
+              ))}
+            </div>
             <div className="footer-contact"><strong>Contato</strong><a href="tel:+5516994639336">(16) 9 9463-9336</a><a href="mailto:contato@inovawebdesigns.com">contato@inovawebdesigns.com</a></div>
           </div>
         </div>
