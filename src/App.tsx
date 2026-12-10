@@ -231,19 +231,28 @@ function App() {
   useEffect(() => {
     if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const pending = new Set<Element>();
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
+        entry.target.classList.remove("reveal-pending");
         entry.target.classList.add("is-revealing");
+        pending.delete(entry.target);
         observer.unobserve(entry.target);
       }
-    }, { rootMargin: "0px 0px 24px" });
+    }, { rootMargin: "0px 0px -40px" });
 
     for (const element of document.querySelectorAll("[data-reveal]")) {
-      if (element.getBoundingClientRect().top >= window.innerHeight) observer.observe(element);
+      if (element.getBoundingClientRect().top < window.innerHeight) continue;
+      element.classList.add("reveal-pending");
+      pending.add(element);
+      observer.observe(element);
     }
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      for (const element of pending) element.classList.remove("reveal-pending");
+    };
   }, []);
 
   useEffect(() => {
