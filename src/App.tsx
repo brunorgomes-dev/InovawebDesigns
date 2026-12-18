@@ -52,13 +52,14 @@ const faqs = [
   },
 ];
 
-const mindeloScreenshot = "/assets/projects/educacao-adventista-mindelo.webp";
+const mindeloScreenshot = "/assets/previews/mindelo.webp";
 
 const projects = [
   {
     name: "Escola Adventista – Mindelo",
     type: "Site institucional de ensino",
     image: mindeloScreenshot,
+    mobileImage: "/assets/previews/mindelo-mobile.webp",
     heroImage: mindeloScreenshot,
     tone: "sand",
     url: "https://mindelo.educacaoadventista.cv",
@@ -66,35 +67,35 @@ const projects = [
   {
     name: "Mio Viaggio",
     type: "Turismo e experiências",
-    image: "/assets/projects/mio-viaggio.png",
-    heroImage: "/assets/projects/mio-viaggio-hero.webp",
+    image: "/assets/previews/mio-viaggio.webp",
+    heroImage: "/assets/previews/mio-viaggio-hero.webp",
     tone: "sky",
     url: "https://mioviaggio.com.br",
   },
   {
     name: "Salve Bela",
     type: "Cuidado e limpeza",
-    image: "/assets/projects/salve-bela.png",
+    image: "/assets/previews/salve-bela.webp",
     tone: "rose",
     url: "https://salvebela.com.br",
   },
   {
     name: "Machu Picchu Express",
     type: "Viagens e reservas",
-    image: "/assets/projects/machu-picchu.png",
+    image: "/assets/previews/machu-picchu.webp",
     tone: "mint",
     url: "https://machupicchuexpress.serenitytravel.com.br",
   },
   {
     name: "Segredos da Beleza",
     type: "Beleza e conteúdo",
-    image: "/assets/projects/segredos.png",
+    image: "/assets/previews/segredos.webp",
     tone: "lilac",
   },
   {
     name: "Luxinhos",
     type: "Site institucional",
-    image: "/assets/projects/luxinhos.png",
+    image: "/assets/previews/luxinhos.webp",
     tone: "peach",
   },
 ];
@@ -369,7 +370,14 @@ function App() {
                   <i /><i /><i />
                   <span>{project.url?.replace("https://", "")}</span>
                 </div>
-                <img src={project.heroImage ?? project.image} alt={`Captura do site de ${project.name}`} />
+                <picture className="contents">
+                  {project.mobileImage && <source media="(max-width: 640px)" srcSet={project.mobileImage} />}
+                  <img
+                    src={project.heroImage ?? project.image}
+                    alt={`Captura do site de ${project.name}`}
+                    fetchPriority={index === 0 ? "high" : "low"}
+                  />
+                </picture>
               </div>
             ))}
           </div>
@@ -487,10 +495,10 @@ function App() {
                       <span><i /><i /><i /></span>
                       <small>{project.url?.replace("https://", "") ?? project.name}</small>
                     </div>
-                    <img
-                      alt=""
-                      src={project.image}
-                    />
+                    <picture className="contents">
+                      {project.mobileImage && <source media="(max-width: 640px)" srcSet={project.mobileImage} />}
+                      <img alt="" src={project.image} loading="lazy" decoding="async" />
+                    </picture>
                   </div>
                   {project.url ? (
                     <span className="project-open"><ArrowUpRight /></span>
