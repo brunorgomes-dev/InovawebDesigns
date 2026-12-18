@@ -311,7 +311,7 @@ function App() {
             <a href="#processo" onClick={() => setMenuOpen(false)}>Processo</a>
           </nav>
 
-          <a className="button button-small button-white desktop-cta" href={whatsappUrl} rel="noreferrer" target="_blank">
+          <a className="button button-small desktop-cta" href={whatsappUrl} rel="noreferrer" target="_blank">
             Fale com a gente
             <ArrowUpRight size={16} />
           </a>
@@ -434,7 +434,7 @@ function App() {
               <div><CheckIcon /><span><strong>Contato com a equipe</strong>Você acompanha cada etapa do projeto.</span></div>
               <div><CheckIcon /><span><strong>Projeto sob medida</strong>O conteúdo e os recursos seguem as necessidades da sua empresa.</span></div>
             </div>
-            <a className="button button-dark" href={whatsappUrl} rel="noreferrer" target="_blank">
+            <a className="button button-primary" href={whatsappUrl} rel="noreferrer" target="_blank">
               Fale sobre sua ideia
               <ArrowUpRight />
             </a>
@@ -449,7 +449,7 @@ function App() {
               <div className="eyebrow eyebrow-light"><span /> Projetos selecionados</div>
               <h2>Sites que criamos<br /><em>para nossos clientes.</em></h2>
             </div>
-            <a className="button button-outline" href={whatsappUrl} rel="noreferrer" target="_blank">
+            <a className="button button-primary" href={whatsappUrl} rel="noreferrer" target="_blank">
               Quero um projeto assim
               <ArrowUpRight />
             </a>

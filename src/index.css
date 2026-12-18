@@ -4,6 +4,10 @@
 :root {
   --blue: #246bfd;
   --blue-bright: #42a5ff;
+  --accent: #ffcf36;
+  --accent-hover: #ffdf78;
+  --accent-active: #efb800;
+  --accent-link: #795600;
   --navy: #07152e;
   --ink: #101828;
   --muted: #61708a;
@@ -184,45 +188,48 @@
   padding: 11px 17px;
 }
 
-.button-white {
-  background: white;
-  color: var(--navy);
+.desktop-cta {
+  color: var(--accent-hover);
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 
-.button-white:hover {
-  background: #dfeaff;
+.desktop-cta:hover {
+  background: var(--accent-hover);
+  color: var(--navy);
+  box-shadow: none;
 }
 
 .button-primary {
-  background: var(--blue);
-  box-shadow: 0 14px 30px rgb(36 107 253 / 25%);
-  color: white;
+  background: var(--accent);
+  box-shadow: 0 8px 18px rgb(7 21 46 / 12%);
+  color: var(--navy);
+}
+
+.about .button-primary {
+  box-shadow: none;
+}
+
+.projects-heading .button-primary {
+  border: 1px solid transparent;
 }
 
 .button-primary:hover {
-  background: #155ce8;
-  box-shadow: 0 16px 34px rgb(36 107 253 / 35%);
+  background: var(--accent-hover);
   transform: translateY(-2px);
 }
 
-.button-dark {
-  background: var(--navy);
-  color: white;
-}
-
-.button-dark:hover {
-  background: var(--blue);
-  transform: translateY(-2px);
-}
-
-.button-outline {
-  border: 1px solid rgb(255 255 255 / 28%);
-  color: white;
-}
-
-.button-outline:hover {
-  background: white;
+.button-primary:active,
+.desktop-cta:active {
+  background: var(--accent-active);
   color: var(--navy);
+  transform: translateY(0);
+}
+
+.button:focus-visible,
+.service-card a:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--navy);
 }
 
 .menu-toggle {
@@ -617,13 +624,18 @@ h2 em {
 .service-card a {
   align-items: center;
   bottom: 28px;
-  color: var(--blue);
+  color: var(--accent-link);
   display: flex;
   font-family: "Manrope", sans-serif;
   font-size: var(--support-size);
   font-weight: 700;
   gap: 8px;
   position: absolute;
+}
+
+.service-card a:is(:hover, :active) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .service-card a:hover {
