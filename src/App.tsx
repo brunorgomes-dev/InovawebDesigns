@@ -208,6 +208,7 @@ function ServiceIcon({ type }: { type: "site" | "landing" | "system" }) {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const [hasScrolled, setHasScrolled] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const spotlightRef = useRef<HTMLDivElement>(null);
@@ -284,15 +285,28 @@ function App() {
   }, []);
 
   return (
-    <main>
+    <>
+      <a className="skip-link" href="#inicio">Pular para o conteúdo</a>
       <div className="cursor-spotlight" ref={spotlightRef} aria-hidden="true" />
-      <header className={`site-header${hasScrolled ? " is-scrolled" : ""}`}>
+      <header
+        className={`site-header${hasScrolled ? " is-scrolled" : ""}`}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && menuOpen) {
+            setMenuOpen(false);
+            menuButton.current?.focus();
+          }
+        }}
+        onBlur={(event) => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+        }}
+      >
         <div className="container nav-wrap">
-          <a aria-label="InovaWeb Designs, início" className="brand" href="#inicio">
+          <a aria-label="InovaWeb Designs, início" className="brand" href="#inicio" onClick={() => setMenuOpen(false)}>
             <img alt="InovaWeb Designs" src="/assets/inovaweb-logo.png" />
           </a>
 
           <button
+            ref={menuButton}
             aria-controls="site-navigation"
             aria-expanded={menuOpen}
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
@@ -318,7 +332,8 @@ function App() {
         </div>
       </header>
 
-      <section className="hero" id="inicio" tabIndex={-1}>
+      <main id="inicio" tabIndex={-1}>
+      <section className="hero">
         <div className="hero-glow hero-glow-one" />
         <div className="hero-glow hero-glow-two" />
         <div className="container hero-grid">
@@ -459,7 +474,9 @@ function App() {
             {projects.map((project, index) => (
               <li className="project-card" data-reveal key={project.name}>
                 <a
-                  aria-label={project.url ? `Visitar o site de ${project.name}` : `Pedir um orçamento para um projeto como ${project.name}`}
+                  aria-label={project.url
+                    ? `Visitar o site de ${project.name}, ${new URL(project.url).hostname} (nova aba)`
+                    : undefined}
                   className={`project-image project-tone-${project.tone}`}
                   href={project.url ?? "#contato"}
                   rel={project.url ? "noreferrer" : undefined}
@@ -471,11 +488,15 @@ function App() {
                       <small>{project.url?.replace("https://", "") ?? project.name}</small>
                     </div>
                     <img
-                      alt={`Captura do site de ${project.name}`}
+                      alt=""
                       src={project.image}
                     />
                   </div>
-                  <span className="project-open"><ArrowUpRight /></span>
+                  {project.url ? (
+                    <span className="project-open"><ArrowUpRight /></span>
+                  ) : (
+                    <span className="project-contact">Ir para contato <span aria-hidden="true">↓</span></span>
+                  )}
                 </a>
                 <div className="project-meta">
                   <div>
@@ -543,6 +564,7 @@ function App() {
         </div>
       </section>
 
+      </main>
       <footer className="site-footer">
         <div className="container footer-top">
           <div className="footer-brand">
@@ -578,7 +600,7 @@ function App() {
           <path d="M12 19V5m-6 6 6-6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </a>
-    </main>
+    </>
   );
 }
 

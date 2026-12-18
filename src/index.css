@@ -56,6 +56,32 @@
   padding-right: 28px;
 }
 
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 60;
+  padding: 12px 18px;
+  background: var(--accent);
+  color: var(--navy);
+  border-radius: 7px;
+  transform: translateY(-150%);
+  transition: none;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+:where(a, button):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+main:focus {
+  outline: none;
+}
+
 .site-header {
   background: var(--navy);
   height: var(--header-height);
@@ -295,7 +321,7 @@
 
 .eyebrow {
   align-items: center;
-  color: var(--blue);
+  color: #155ce8;
   display: flex;
   font-family: "Manrope", sans-serif;
   font-size: 11px;
@@ -936,7 +962,20 @@ h2 em {
   transform: translateY(-12px);
 }
 
-.project-card:hover .project-open {
+.project-contact {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  padding: 9px 14px;
+  border-radius: 7px;
+  background: var(--navy);
+  color: white;
+  font-size: var(--support-size);
+  font-weight: 700;
+}
+
+.project-card:hover .project-open,
+.project-image:focus-visible .project-open {
   opacity: 1;
   transform: translateY(0);
 }
@@ -1624,6 +1663,12 @@ h2 em {
 
   .site-footer {
     padding-bottom: 78px;
+  }
+}
+
+@media (forced-colors: active) {
+  .hero h1 span {
+    color: CanvasText;
   }
 }
 
