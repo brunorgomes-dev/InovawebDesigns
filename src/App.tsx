@@ -50,6 +50,10 @@ const faqs = [
     question: "Como vocês definem o prazo e o valor do projeto?",
     answer: "O prazo e o valor dependem das páginas, dos recursos e do conteúdo que já está pronto. A gente conversa sobre esses pontos antes de preparar o orçamento.",
   },
+  {
+    question: "Como vocês deixam o site mais rápido no celular?",
+    answer: "No site da InovaWeb, trocamos capturas de páginas inteiras por prévias em WebP e adiamos o carregamento das imagens fora da tela. Em três testes de laboratório por versão no Lighthouse, a mediana dos dados transferidos na abertura caiu de 4,48 MB para 251 kB. O tempo para exibir o maior elemento visível caiu de 7,97 para 2,41 segundos. O tempo real varia conforme a conexão e o aparelho.",
+  },
 ];
 
 const mindeloScreenshot = "/assets/previews/mindelo.webp";
