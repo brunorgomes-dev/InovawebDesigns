@@ -1,0 +1,58 @@
+@font-face {
+  font-family: Manrope;
+  src: url("/fonts/manrope-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  color: white;
+  background:
+    radial-gradient(ellipse at 50% 35%, #164daa77, transparent 60%),
+    linear-gradient(#ffffff06 1px, transparent 1px) 0 0 / 54px 54px,
+    linear-gradient(90deg, #ffffff06 1px, transparent 1px) 0 0 / 54px 54px,
+    #07152e;
+  font: 500 1rem/1.55 Manrope, sans-serif;
+  text-align: center;
+}
+main { padding: 2.5rem 1.25rem; }
+.code {
+  margin: 0.24em auto 0.17em;
+  font-size: clamp(6rem, 32vw, 13rem);
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05em;
+  color: #82baff;
+}
+.code span {
+  width: 0.65em;
+  height: 0.65em;
+  border: 0.045em solid currentColor;
+  border-radius: 50%;
+  position: relative;
+  transform: rotate(-24deg);
+}
+.code span::after {
+  content: "";
+  position: absolute;
+  width: 0.16em;
+  height: 0.16em;
+  top: -0.1em;
+  left: calc(50% - 0.08em);
+  border-radius: 50%;
+  background: #ffcf36;
+}
+h1 { font-size: clamp(1.75rem, 5.5vw, 3.25rem); line-height: 1.1; letter-spacing: -0.045em; margin: 0; }
+p { color: #c5d5ef; max-width: 26rem; margin: 1rem auto 1.75rem; }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+a { padding: 0.9rem 1.35rem; color: white; font-size: 0.95rem; font-weight: 800; text-underline-offset: 4px; }
+a:first-child { background: #ffcf36; color: #07152e; border-radius: 7px; text-decoration: none; }
+a:first-child:hover { background: #ffdf78; }
+a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
