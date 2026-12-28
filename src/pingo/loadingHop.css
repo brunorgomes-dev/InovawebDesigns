@@ -1,0 +1,50 @@
+@media (prefers-reduced-motion: no-preference) {
+  .pingo-preview[data-hopping] .pingo-balance {
+    transform-origin: 50% 93%;
+    animation: pingo-loading-hop 1100ms ease-in-out;
+  }
+  .pingo-preview[data-hopping] .pingo-eyes > g {
+    animation: pingo-watch-dots 1100ms ease-in-out;
+  }
+  .pingo-hop-dots ellipse {
+    transform-origin: 50% 94%;
+    animation: pingo-hop-shadow 1100ms ease-in-out;
+  }
+  .pingo-hop-dots circle {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    stroke: #fff;
+    stroke-width: 6;
+    animation: pingo-hop-dot 410ms 210ms ease-out;
+  }
+  .pingo-hop-dots circle:nth-of-type(2) { animation-delay: 285ms; }
+  .pingo-hop-dots circle:nth-of-type(3) { animation-delay: 360ms; }
+}
+
+@keyframes pingo-loading-hop {
+  0%, 100% { transform: none; }
+  14% { transform: scale(1.065, .86); }
+  21% { transform: translateY(-48px) scale(.96, 1.06); animation-timing-function: cubic-bezier(.33,.66,.66,1); }
+  46% { transform: translateY(-356px) rotate(-4deg) scale(1.02, .97); animation-timing-function: cubic-bezier(.33,0,.66,.33); }
+  71% { transform: translateY(-24px) scale(.975, 1.035); }
+  78% { transform: scale(1.06, .87); }
+  90% { transform: scale(.99, 1.022); }
+}
+@keyframes pingo-watch-dots {
+  13% { transform: translateY(-19px); }
+  34% { transform: translate(-12px, 20px); }
+  58% { transform: translate(12px, 20px); }
+  76% { transform: translateY(4px); }
+}
+@keyframes pingo-hop-shadow {
+  0%, 100% { opacity: 0; }
+  15%, 78% { opacity: .2; transform: scaleX(1); }
+  46% { opacity: .09; transform: scaleX(.55); }
+}
+@keyframes pingo-hop-dot {
+  0% { opacity: 0; transform: translateY(36px) scale(.2); }
+  39% { opacity: 1; transform: translateY(-78px) scale(1.08); }
+  65% { opacity: 1; transform: translateY(-36px); }
+  100% { opacity: 0; transform: translateY(26px) scale(.28); }
+}

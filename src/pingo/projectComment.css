@@ -1,0 +1,40 @@
+.pingo-bubble.pingo-project-note {
+  pointer-events: none;
+  width: min(268px, 100vw - 2 * var(--edge));
+  padding: 14px 17px 16px;
+  color: #273e60;
+  text-wrap: pretty;
+  line-height: 1.42;
+  border-radius: 17px;
+}
+.pingo-project-note strong {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 750;
+  font-size: 14px;
+  color: #154fc2;
+}
+.pingo-bubble.pingo-project-note:not([data-above]) {
+  width: min(260px, 100vw - 2 * var(--edge) - var(--launcher) - 10px);
+  right: calc(100% + 10px);
+  bottom: max(0px, var(--launcher) / 2 - 58px);
+  transform-origin: right center;
+}
+.pingo-project-note:not([data-above])::after {
+  right: -7px;
+  bottom: min(44%, var(--launcher) / 2 - 8px);
+  transform: rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pingo-help:has(.pingo-project-note:not([hidden]))
+    .pingo-preview[data-phase="awake"]:not([data-pointing], [data-flipping], [data-hopping], [data-winking]) .pingo-balance {
+    transform-origin: 50% 93%;
+    animation: pingo-present 680ms ease-in-out;
+  }
+}
+@keyframes pingo-present {
+  0%, 100% { transform: none; }
+  24% { transform: rotate(-3deg) scale(1.03, .94); }
+  59% { transform: rotate(-4deg) scale(.99, 1.025); }
+}

@@ -1,0 +1,109 @@
+.pingo-launch {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+.pingo-bubble.pingo-dizzy-message {
+  width: min(238px, 100vw - 2 * var(--edge));
+  padding: 13px 18px 15px;
+  pointer-events: none;
+  color: #384e6b;
+  font-size: 14px;
+  text-wrap: balance;
+  bottom: calc(100% + 14px + var(--hat-space, 0px) + var(--launcher) * .13);
+}
+
+.pingo-dizzy-message strong {
+  display: block;
+  font: 800 16px/1.5 Manrope, sans-serif;
+  color: var(--navy);
+}
+
+@media (max-height: 500px) {
+  .pingo-bubble.pingo-dizzy-message {
+    bottom: 0;
+    right: calc(100% + 16px);
+    width: min(238px, 100vw - 2 * var(--edge) - var(--launcher) - 16px);
+  }
+  .pingo-dizzy-message::after { right: -6px; bottom: 20px; transform: rotate(-45deg); }
+}
+
+.pingo-stars { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pingo-preview[data-dizzy] .pingo-balance {
+    transform-origin: 50% 92%;
+    animation: pingo-stagger 2650ms ease-in-out;
+  }
+  .pingo-preview[data-dizzy] .pingo-eyes > g {
+    transition: none;
+    animation: pingo-eye-roll 2180ms linear;
+  }
+  .pingo-preview[data-dizzy] .pingo-brows {
+    animation: pingo-surprised 2450ms ease-in-out;
+  }
+  .pingo-stars {
+    display: inline;
+    opacity: 0;
+    transform-origin: 50% 10%;
+    animation: pingo-orbit 2440ms ease-in-out;
+  }
+  .pingo-star-near, .pingo-star-far {
+    animation: pingo-revolve 1320ms linear 4, pingo-depth 1320ms linear 4, pingo-near 1320ms steps(1) 4;
+  }
+  .pingo-star-far { animation-name: pingo-revolve, pingo-depth, pingo-far; }
+  .pingo-preview[data-dizzy][data-paused] :is(.pingo-balance, .pingo-eyes > g, .pingo-brows, .pingo-stars, .pingo-star-near, .pingo-star-far) {
+    animation-play-state: paused;
+  }
+  .pingo-bubble.pingo-dizzy-message:not([hidden]) { transition-delay: 220ms; }
+}
+
+/* Move the head around a pivot at the feet, then settle with a quick shake. */
+@keyframes pingo-stagger {
+  0%, 100% { transform: none; }
+  6% { transform: scale(1.04,.927) rotate(3deg); }
+  18% { transform: scale(.99,1.015) rotate(-7deg); }
+  34% { transform: scale(1.02,.97) rotate(8deg); }
+  51% { transform: rotate(-6.5deg); }
+  65% { transform: rotate(5deg); }
+  77% { transform: scale(1.03,.95) rotate(-2deg); }
+  83% { transform: skewX(-4deg) scale(.99,1.015); }
+  88% { transform: skewX(4deg); }
+  93% { transform: skewX(-2deg); }
+  97% { transform: skewX(.8deg); }
+}
+@keyframes pingo-surprised {
+  9%, 74% { transform: translateY(-32px); }
+  86% { transform: translateY(10px); }
+}
+@keyframes pingo-eye-roll {
+  9% { transform: rotate(0deg) translateY(-22px) rotate(0deg); }
+  82% { transform: rotate(1080deg) translateY(-22px) rotate(-1080deg); }
+  94% { transform: rotate(1170deg) translateY(-10px) rotate(-1170deg); }
+}
+@keyframes pingo-orbit {
+  0% { opacity: 0; transform: scale(.55) translateY(115px); }
+  12% { opacity: 1; transform: scale(1.03); }
+  26% { transform: translateX(45px) rotate(6deg); }
+  47% { transform: translateX(-52px) rotate(-4deg); }
+  68% { transform: translateX(36px) rotate(8deg); }
+  81% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-95px) scale(1.08); }
+}
+/* Project a circle onto an ellipse, then restore the stars' proportions. */
+@keyframes pingo-revolve {
+  from { transform: scaleY(.288) rotate(0deg) translateX(375px) rotate(0deg) scaleY(3.47222) rotate(0deg); }
+  to { transform: scaleY(.288) rotate(360deg) translateX(375px) rotate(-360deg) scaleY(3.47222) rotate(144deg); }
+}
+@keyframes pingo-depth {
+  0%, 50%, 100% { scale: 1; }
+  25% { scale: 1.11; }
+  75% { scale: .81; }
+}
+@keyframes pingo-near {
+  0%, 100% { visibility: visible; }
+  50% { visibility: hidden; }
+}
+@keyframes pingo-far {
+  0%, 100% { visibility: hidden; }
+  50% { visibility: visible; }
+}

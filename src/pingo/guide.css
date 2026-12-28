@@ -1,0 +1,202 @@
+.pingo-panel:has(.pingo-guide) .pingo-heading {
+  padding: 5px 8px 0 20px;
+}
+.pingo-panel:has(.pingo-guide) .pingo-heading h2 {
+  color: #154fc2;
+  font: 700 13px/1.4 "DM Sans", sans-serif;
+  letter-spacing: .01em;
+}
+.pingo-heading .pingo-control:first-child { margin-left: -14px; }
+.pingo-detail.pingo-guide {
+  padding: 4px 20px 8px;
+  scroll-padding-block: 6px;
+  /* Local white fades cover the scroll hints at either end of the panel. */
+  background:
+    linear-gradient(white, transparent) top / 100% 26px local no-repeat,
+    linear-gradient(transparent, white) bottom / 100% 26px local no-repeat,
+    linear-gradient(#17386b16, transparent) top / 100% 10px scroll no-repeat,
+    linear-gradient(transparent, #17386b16) bottom / 100% 10px scroll no-repeat;
+}
+.pingo-guide h3 {
+  color: var(--navy);
+  font: 750 19px/1.32 "Manrope", sans-serif;
+  letter-spacing: -.5px;
+  text-wrap: balance;
+  outline: none;
+}
+.pingo-guide .pingo-note {
+  margin: 6px 0;
+  color: #526581;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.pingo-answers, .pingo-review { margin-top: 12px; }
+.pingo-guide :is(.pingo-answers, .pingo-review) button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+  padding: 9px 8px;
+  min-height: 46px;
+  text-align: left;
+  border-radius: 8px;
+  line-height: 1.4;
+  color: #213857;
+}
+.pingo-guide :is(.pingo-answers, .pingo-review) button + button {
+  position: relative;
+}
+.pingo-guide :is(.pingo-answers, .pingo-review) button + button::before {
+  content: "";
+  position: absolute;
+  inset: 0 8px auto;
+  height: 1px;
+  background: #e8eef7;
+}
+.pingo-guide span[aria-hidden] {
+  color: #3665ac;
+  font-size: 20px;
+  line-height: 1;
+}
+.pingo-review small {
+  display: block;
+  color: #526581;
+  font-size: 12px;
+}
+.pingo-guide-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.pingo-guide-nav button, .pingo-result summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #154fc2;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pingo-guide-nav button:last-child { color: #526581; font-weight: 500; }
+.pingo-guide a.pingo-more {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  margin: 2px auto 0;
+  color: #154fc2;
+  text-align: center;
+}
+.pingo-guide a.pingo-more span[aria-hidden] { font-size: 16px; }
+.pingo-result p { margin: 9px 0 0; }
+.pingo-example {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px;
+  background: var(--soft);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.pingo-example img {
+  flex: none;
+  height: 48px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 5px;
+}
+.pingo-example strong { display: block; color: var(--navy); margin-bottom: 2px; }
+.pingo-example svg { flex: none; color: #154fc2; }
+a.pingo-example:is(:hover, :focus-visible) strong { color: #154fc2; text-decoration: underline; }
+.pingo-result:has(details[open]) .pingo-example { display: none; }
+.pingo-result details { margin-top: 4px; }
+.pingo-result:has(details[open]) > p,
+.pingo-result details[open] summary span:first-child,
+.pingo-result details:not([open]) summary span:last-child { display: none; }
+.pingo-result .pingo-review button { padding-block: 6px; }
+.pingo-result summary { gap: 9px; width: fit-content; }
+.pingo-result summary::-webkit-details-marker { display: none; }
+.pingo-result summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.pingo-result details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.pingo-result summary:focus-visible { outline: 2px solid var(--blue); }
+.pingo-result .pingo-review { margin: 0; }
+@media (max-width: 360px) {
+  .pingo-result { font-size: 14px; }
+  .pingo-panel:has(.pingo-result) .pingo-contact svg:last-child { display: none; }
+  .pingo-panel:has(.pingo-result) .pingo-contact { font-size: 13px; }
+}
+.pingo-guide .pingo-answers button[aria-pressed="true"] {
+  color: #154fc2;
+  background: #edf5ff;
+  font-weight: 600;
+}
+@media (max-height: 640px) {
+  .pingo-guide h3 { font-size: 17px; }
+  .pingo-answers, .pingo-review { margin-top: 6px; }
+  .pingo-guide .pingo-answers button { min-height: 44px; padding-block: 6px; }
+}
+@media (max-height: 720px) {
+  .pingo-detail.pingo-guide:has(.pingo-guide-actions) {
+    scroll-padding-bottom: 60px;
+    border-radius: 0 0 20px 20px;
+  }
+  .pingo-guide-actions {
+    display: flex;
+    align-items: center;
+    position: sticky;
+    bottom: -8px;
+    margin: 6px -8px -8px;
+    padding: 2px 8px;
+    background: white;
+    box-shadow: 0 -1px #e5edf8, 0 -8px 8px -1px white;
+  }
+  .pingo-guide-nav { flex: 1; margin-top: 0; }
+  .pingo-guide-nav button { min-width: 44px; }
+  .pingo-guide-nav button:last-child { justify-content: flex-end; }
+  .pingo-guide-actions .pingo-long-label { display: none; }
+  .pingo-guide-actions a.pingo-more { margin: 0 0 0 14px; gap: 4px; }
+  .pingo-guide-actions a.pingo-more::before {
+    content: "";
+    height: 16px;
+    width: 1px;
+    background: #d6e2f5;
+    margin-right: 10px;
+  }
+}
+@media (max-height: 500px) and (min-width: 560px) {
+  .pingo-answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 6px;
+  }
+  .pingo-guide .pingo-answers button {
+    width: 100%;
+    margin: 0;
+    background: var(--soft);
+    font-size: 14px;
+  }
+  .pingo-guide .pingo-answers button + button::before { display: none; }
+  .pingo-guide .pingo-answers button[aria-pressed="true"] { background: #e2eeff; }
+}
+.pingo-help .pingo-guide button:focus-visible { outline-offset: -2px; }
+@media (hover: hover) {
+  .pingo-guide :is(.pingo-answers, .pingo-review) button:hover {
+    background: var(--soft);
+    color: #154fc2;
+  }
+  .pingo-guide-nav button:hover, .pingo-result summary:hover { text-decoration: underline; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pingo-guide button { transition: background-color 140ms, transform 100ms; }
+  .pingo-guide button:active { transform: scale(.985); }
+}

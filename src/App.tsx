@@ -1,6 +1,16 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import CookiePreferences from "./pingo/CookiePreferences";
+import { contactClick, whatsappUrl } from "./contact";
+import { projects } from "./projects";
 
-const whatsappUrl = "https://wa.link/x3pycu";
+// The analytics experiment only exists in the local workspace. A clean checkout
+// must also type-check and build without that private preview module.
+const loadPreview = import.meta.env.DEV && ["localhost", "127.0.0.1"].includes(location.hostname)
+  ? import.meta.glob<{ AnalyticsPreview: React.ComponentType }>("./AnalyticsPreview.tsx")["./AnalyticsPreview.tsx"]
+  : undefined;
+const AnalyticsPreview = loadPreview
+  ? lazy(() => loadPreview().then(module => ({ default: module.AnalyticsPreview })))
+  : null;
 
 const socialLinks = [
   {
@@ -32,9 +42,9 @@ const socialLinks = [
 ];
 
 const solutions = [
-  { name: "Orçamento personalizado", url: whatsappUrl },
-  { name: "Preciso de um sistema", url: "https://wa.link/el5knl" },
-  { name: "Google Meu Negócio", url: "https://wa.link/sol35r" },
+  { name: "Orçamento personalizado", placement: "footer_quote", url: whatsappUrl },
+  { name: "Preciso de um sistema", placement: "footer_system", url: "https://wa.link/el5knl" },
+  { name: "Google Meu Negócio", placement: "footer_business", url: "https://wa.link/sol35r" },
 ];
 
 const faqs = [
@@ -53,54 +63,6 @@ const faqs = [
   {
     question: "Como vocês deixam o site mais rápido no celular?",
     answer: "No site da InovaWeb, trocamos capturas de páginas inteiras por prévias em WebP e adiamos o carregamento das imagens fora da tela. Em três testes de laboratório por versão no Lighthouse, a mediana dos dados transferidos na abertura caiu de 4,48 MB para 251 kB. O tempo para exibir o maior elemento visível caiu de 7,97 para 2,41 segundos. O tempo real varia conforme a conexão e o aparelho.",
-  },
-];
-
-const mindeloScreenshot = "/assets/previews/mindelo.webp";
-
-const projects = [
-  {
-    name: "Escola Adventista – Mindelo",
-    type: "Site institucional de ensino",
-    image: mindeloScreenshot,
-    mobileImage: "/assets/previews/mindelo-mobile.webp",
-    heroImage: mindeloScreenshot,
-    tone: "sand",
-    url: "https://mindelo.educacaoadventista.cv",
-  },
-  {
-    name: "Mio Viaggio",
-    type: "Turismo e experiências",
-    image: "/assets/previews/mio-viaggio.webp",
-    heroImage: "/assets/previews/mio-viaggio-hero.webp",
-    tone: "sky",
-    url: "https://mioviaggio.com.br",
-  },
-  {
-    name: "Salve Bela",
-    type: "Cuidado e limpeza",
-    image: "/assets/previews/salve-bela.webp",
-    tone: "rose",
-    url: "https://salvebela.com.br",
-  },
-  {
-    name: "Machu Picchu Express",
-    type: "Viagens e reservas",
-    image: "/assets/previews/machu-picchu.webp",
-    tone: "mint",
-    url: "https://machupicchuexpress.serenitytravel.com.br",
-  },
-  {
-    name: "Segredos da Beleza",
-    type: "Beleza e conteúdo",
-    image: "/assets/previews/segredos.webp",
-    tone: "lilac",
-  },
-  {
-    name: "Luxinhos",
-    type: "Site institucional",
-    image: "/assets/previews/luxinhos.webp",
-    tone: "peach",
   },
 ];
 
@@ -140,12 +102,12 @@ function CheckIcon() {
   );
 }
 
-function SocialLinks() {
+function SocialLinks({ placement }: { placement: "hero_social" | "footer_social" }) {
   return (
     <ul className="social-links" aria-label="Redes sociais e WhatsApp da InovaWeb">
       {socialLinks.map(({ name, url, icon }) => (
         <li key={name}>
-          <a href={url} target="_blank" rel="noreferrer" aria-label={`${name} da InovaWeb`}>
+          <a href={url} onClick={url === whatsappUrl ? contactClick(placement) : undefined} target="_blank" rel="noreferrer" aria-label={`${name} da InovaWeb`}>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
               {icon}
             </svg>
@@ -217,6 +179,11 @@ function App() {
   const [hasScrolled, setHasScrolled] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const spotlightRef = useRef<HTMLDivElement>(null);
+
+  // The 404 links back to a section rendered by React, before the mascot loads.
+  useLayoutEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }, []);
 
   useEffect(() => {
     const updateVisibility = () => {
@@ -330,7 +297,7 @@ function App() {
             <a href="#processo" onClick={() => setMenuOpen(false)}>Processo</a>
           </nav>
 
-          <a className="button button-small desktop-cta" href={whatsappUrl} rel="noreferrer" target="_blank">
+          <a className="button button-small desktop-cta" href={whatsappUrl} onClick={contactClick("header")} rel="noreferrer" target="_blank">
             Fale com a gente
             <ArrowUpRight size={16} />
           </a>
@@ -356,7 +323,7 @@ function App() {
               ofertas e organizar tarefas da sua equipe.
             </p>
             <div className="hero-actions">
-              <a className="button button-primary" href={whatsappUrl} rel="noreferrer" target="_blank">
+              <a className="button button-primary" href={whatsappUrl} onClick={contactClick("hero")} rel="noreferrer" target="_blank">
                 Falar pelo WhatsApp
                 <ArrowUpRight />
               </a>
@@ -388,7 +355,7 @@ function App() {
         </div>
         <div className="container hero-socials">
           <p>Acompanhe a InovaWeb</p>
-          <SocialLinks />
+          <SocialLinks placement="hero_social" />
         </div>
       </section>
 
@@ -411,21 +378,21 @@ function App() {
               <div className="service-icon"><ServiceIcon type="site" /></div>
               <h3>Sites profissionais</h3>
               <p>Mostre seus serviços e facilite o contato com um site que funciona bem no celular.</p>
-              <a href={whatsappUrl} rel="noreferrer" target="_blank">Quero um site <ArrowUpRight size={16} /></a>
+              <a href={whatsappUrl} onClick={contactClick("service_site")} rel="noreferrer" target="_blank">Quero um site <ArrowUpRight size={16} /></a>
             </article>
             <article className="service-card featured" data-reveal>
               <div className="service-number">02</div>
               <div className="service-icon"><ServiceIcon type="landing" /></div>
               <h3>Landing pages</h3>
               <p>Divulgue campanhas e lançamentos em páginas que facilitam o cadastro ou o pedido de orçamento.</p>
-              <a href={whatsappUrl} rel="noreferrer" target="_blank">Quero uma landing page <ArrowUpRight size={16} /></a>
+              <a href={whatsappUrl} onClick={contactClick("service_landing")} rel="noreferrer" target="_blank">Quero uma landing page <ArrowUpRight size={16} /></a>
             </article>
             <article className="service-card" data-reveal>
               <div className="service-number">03</div>
               <div className="service-icon"><ServiceIcon type="system" /></div>
               <h3>Sistemas web</h3>
               <p>Automatize tarefas e reúna as informações da sua equipe em um sistema feito para a sua rotina.</p>
-              <a href={whatsappUrl} rel="noreferrer" target="_blank">Quero um sistema <ArrowUpRight size={16} /></a>
+              <a href={whatsappUrl} onClick={contactClick("service_system")} rel="noreferrer" target="_blank">Quero um sistema <ArrowUpRight size={16} /></a>
             </article>
           </div>
         </div>
@@ -461,7 +428,7 @@ function App() {
               <div><CheckIcon /><span><strong>Contato com a equipe</strong>Você acompanha cada etapa do projeto.</span></div>
               <div><CheckIcon /><span><strong>Projeto sob medida</strong>O conteúdo e os recursos seguem as necessidades da sua empresa.</span></div>
             </div>
-            <a className="button button-primary" href={whatsappUrl} rel="noreferrer" target="_blank">
+            <a className="button button-primary" href={whatsappUrl} onClick={contactClick("about")} rel="noreferrer" target="_blank">
               Fale sobre sua ideia
               <ArrowUpRight />
             </a>
@@ -476,7 +443,7 @@ function App() {
               <div className="eyebrow eyebrow-light"><span /> Projetos selecionados</div>
               <h2>Sites que criamos<br /><em>para nossos clientes.</em></h2>
             </div>
-            <a className="button button-primary" href={whatsappUrl} rel="noreferrer" target="_blank">
+            <a className="button button-primary" href={whatsappUrl} onClick={contactClick("projects")} rel="noreferrer" target="_blank">
               Quero um projeto assim
               <ArrowUpRight />
             </a>
@@ -484,7 +451,8 @@ function App() {
 
           <ul className="project-grid" role="list">
             {projects.map((project, index) => (
-              <li className="project-card" data-reveal key={project.name}>
+              <li className="project-card" data-reveal key={project.name}
+                data-project={project.id}>
                 <a
                   aria-label={project.url
                     ? `Visitar o site de ${project.name}, ${new URL(project.url).hostname} (nova aba)`
@@ -568,7 +536,7 @@ function App() {
             <div className="eyebrow eyebrow-light"><span /> Entre em contato</div>
             <h2>Seu projeto <span className="cta-verb">pode começar</span><br />{" "}com uma <em>conversa.</em></h2>
             <p>Conte pelo WhatsApp o que você quer criar e qual é o objetivo do projeto.</p>
-            <a className="button button-primary" href={whatsappUrl} rel="noreferrer" target="_blank">
+            <a className="button button-primary" href={whatsappUrl} onClick={contactClick("contact")} rel="noreferrer" target="_blank">
               Solicitar orçamento
               <ArrowUpRight />
             </a>
@@ -582,22 +550,24 @@ function App() {
           <div className="footer-brand">
             <img alt="InovaWeb Designs" src="/assets/inovaweb-logo.png" />
             <p>Sites, landing pages e<br />sistemas web para empresas.</p>
-            <SocialLinks />
+            <SocialLinks placement="footer_social" />
           </div>
           <div className="footer-links">
             <div><strong>Navegação</strong><a href="#sobre">Sobre</a><a href="#servicos">Serviços</a><a href="#projetos">Projetos</a></div>
             <div className="footer-solutions">
               <strong>Soluções</strong>
-              {solutions.map(({ name, url }) => (
-                <a key={url} href={url} target="_blank" rel="noreferrer">{name}</a>
+              {solutions.map(({ name, url, placement }) => (
+                <a key={url} href={url} onClick={contactClick(placement)} target="_blank" rel="noreferrer">{name}</a>
               ))}
             </div>
-            <div className="footer-contact"><strong>Contato</strong><a href="tel:+5516994639336">(16) 9 9463-9336</a><a href="mailto:contato@inovawebdesigns.com">contato@inovawebdesigns.com</a></div>
+            <div className="footer-contact"><strong>Contato</strong><a onClick={contactClick("footer_phone", "phone")} href="tel:+5516994639336">(16) 9 9463-9336</a><a onClick={contactClick("footer_email", "email")} href="mailto:contato@inovawebdesigns.com">contato@inovawebdesigns.com</a></div>
           </div>
         </div>
         <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} Todos os direitos reservados</span>
-          <span>Site desenvolvido pela InovaWeb.</span>
+          <span className="footer-credits">Site desenvolvido pela InovaWeb <span>© {new Date().getFullYear()} Todos os direitos reservados</span></span>
+          {AnalyticsPreview
+            ? <Suspense fallback={null}><AnalyticsPreview /></Suspense>
+            : <CookiePreferences />}
         </div>
       </footer>
 

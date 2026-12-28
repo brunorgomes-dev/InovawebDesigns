@@ -1,0 +1,163 @@
+.pingo-preview[data-flipping] .pingo-balance {
+  opacity: 0;
+}
+
+.pingo-arrival {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 51;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 5px 7px rgb(7 21 46 / 20%));
+}
+
+.pingo-preview[data-arriving] {
+  opacity: 0;
+}
+
+.pingo-preview {
+  overflow: visible;
+  transform-origin: 50% 93%;
+  display: block;
+  width: 100%;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 5px 7px rgb(7 21 46 / 20%));
+}
+
+@media (any-hover: hover) and (min-width: 761px) {
+  body:has(.pingo-preview) {
+    --pingo-size: clamp(112px, 10vw, 158px);
+    /* Deduct the existing space beside the 1200px content area. */
+    --pingo-clearance: max(0px, var(--pingo-size) - max(0px, 50vw - 600px));
+  }
+
+  body:has(.pingo-preview) .hero-socials .social-links {
+    margin-right: var(--pingo-clearance);
+  }
+}
+
+@media (any-hover: none) and (min-width: 761px) {
+  body:has(.pingo-preview) {
+    --pingo-size: 72px;
+    --pingo-clearance: 72px;
+  }
+  body:has(.pingo-preview) .hero-socials .social-links {
+    margin-right: var(--pingo-clearance);
+  }
+}
+
+.pingo-point,
+.pingo-wave,
+.pingo-zzz {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pingo-preview[data-pointing] .pingo-hat { transform: var(--point-head, none); }
+  .pingo-preview[data-pointing] .pingo-glasses { transform: var(--point-eyes, none); }
+  .pingo-preview:not([data-arriving]) .pingo-posture .pingo-hat image {
+    transform-origin: 50% 24%;
+    animation: pingo-dress 340ms ease-out;
+  }
+  .pingo-preview .is-waving .pingo-breath {
+    visibility: hidden;
+  }
+
+  .pingo-preview[data-pointing] :is(.pingo-breath, .pingo-face) {
+    visibility: hidden;
+  }
+
+  .pingo-preview[data-pointing] .pingo-point {
+    visibility: visible;
+  }
+
+  .pingo-preview .is-waving .pingo-wave {
+    visibility: visible;
+    animation: pingo-wave 1.6s steps(10) both;
+  }
+
+  .pingo-preview :is([data-wave="arrival"], [data-wave="finish"]) .pingo-wave {
+    animation-duration: 960ms;
+  }
+
+  .pingo-preview[data-sleeping="true"] .pingo-breath {
+    visibility: hidden;
+  }
+
+  .pingo-sleep {
+    transform-origin: 50% 93%;
+  }
+
+  .pingo-dream {
+    opacity: 0;
+    transition: opacity 170ms ease-out;
+  }
+
+  .pingo-preview[data-phase="rest"] .pingo-dream {
+    opacity: 1;
+  }
+
+  .pingo-preview:is([data-phase="rest"], [data-phase="wake"]) .pingo-zzz {
+    visibility: visible;
+    fill: #eaf6ff;
+    stroke: #17386b;
+    stroke-width: 12px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    font: 800 135px sans-serif;
+    animation: pingo-dream 2.7s ease-in-out infinite both;
+  }
+  .pingo-preview[data-paused] .pingo-zzz {
+    animation-play-state: paused;
+  }
+
+  .pingo-preview .pingo-eyes > g {
+    transition: transform 145ms ease-out;
+  }
+
+  .pingo-help[data-greeting="true"]:not(:hover) .pingo-eyes > g {
+    animation: pingo-glance 2.1s ease-in-out;
+  }
+
+  /* Match the centered pupils in the last pose before following the cursor again. */
+  .pingo-preview:is([data-sleeping="true"], [data-arriving], [data-pointing]) :is(.pingo-eyes > g, .pingo-brows) {
+    transform: none !important;
+  }
+
+  .pingo-preview .pingo-brows {
+    transform: translateY(var(--pingo-brow-offset, 0px));
+    transition: transform 190ms ease-out;
+  }
+}
+
+@keyframes pingo-glance {
+  14%, 73% { transform: translate(-10px, -23px); }
+}
+
+@keyframes pingo-dress {
+  from { opacity: 0; transform: translateY(-110px) rotate(-9deg); }
+  70% { opacity: 1; transform: translateY(10px) rotate(2deg); }
+}
+
+/* Each segment advances exactly one row per step. Ease into the turns of the
+   wave, then keep the descent linear so a click can join it at any pose. */
+@keyframes pingo-wave {
+  0% { transform: translateY(0); animation-timing-function: steps(3); }
+  5% { transform: translateY(-3000px); animation-timing-function: steps(14); }
+  17% { transform: translateY(-17000px); animation-timing-function: steps(3); }
+  22%, 50% { transform: translateY(-20000px); animation-timing-function: steps(2); }
+  26%, 54% { transform: translateY(-18000px); animation-timing-function: steps(6); }
+  32%, 60% { transform: translateY(-12000px); animation-timing-function: steps(2); }
+  36%, 64% { transform: translateY(-10000px); animation-timing-function: steps(2); }
+  40%, 68% { transform: translateY(-12000px); animation-timing-function: steps(6); }
+  46%, 74% { transform: translateY(-18000px); animation-timing-function: steps(2); }
+  78% { transform: translateY(-20000px); animation-timing-function: steps(20); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes pingo-dream {
+  0% { opacity: 0; transform: translate(0, 0); }
+  35%, 55% { opacity: 0.92; }
+  100% { opacity: 0; transform: translate(100px, -155px); }
+}

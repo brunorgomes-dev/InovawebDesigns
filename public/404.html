@@ -1,26 +1,78 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#07152e" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#07152e">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'">
     <title>Página não encontrada (404) | InovaWeb Designs</title>
-    <link rel="icon" href="/favicon.png?v=2" />
-    <link rel="stylesheet" href="/404.css" />
+    <link rel="icon" href="/favicon.png?v=2">
+    <link rel="stylesheet" href="/404.css?v=pingo1">
   </head>
   <body>
+    <header>
+      <a href="/" aria-label="InovaWeb Designs, início">
+        <img src="/assets/inovaweb-logo.png" width="158" height="68" alt="InovaWeb Designs">
+      </a>
+    </header>
     <main>
-      <img src="/assets/inovaweb-logo.png" width="166" height="71" alt="InovaWeb Designs" />
-      <div class="code" aria-hidden="true">4<span></span>4</div>
-      <h1>Página não encontrada</h1>
-      <p>O endereço pode estar incompleto ou a página pode ter mudado de lugar.</p>
-      <nav aria-label="Outros caminhos">
-        <a href="/">Voltar ao início</a>
-        <a href="/#projetos">Ver nossos projetos</a>
-      </nav>
+      <div class="copy">
+        <p class="eyebrow">Erro 404</p>
+        <h1>Opa… acho que<br><span>me perdi!</span></h1>
+        <p class="intro">Não encontrei essa página.<br>Vamos voltar juntos?</p>
+        <nav aria-label="Outros caminhos">
+          <a href="/">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12H4m7-7-7 7 7 7"/>
+            </svg>Voltar ao início
+          </a>
+          <a href="/#projetos">Ver nossos projetos
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12h16m-7-7 7 7-7 7"/>
+            </svg>
+          </a>
+        </nav>
+      </div>
+      <div class="scene">
+        <svg class="trail" viewBox="0 0 600 540" aria-hidden="true">
+          <defs>
+            <linearGradient id="pin" x1="0" x2="0.7" y2="1">
+              <stop stop-color="#fff496"/><stop offset=".52" stop-color="#ffcf36"/><stop offset="1" stop-color="#ff9914"/>
+            </linearGradient>
+            <path id="spark" d="M0-11Q1-1 9 0Q1 1 0 11Q-1 1-9 0Q-1-1 0-11"/>
+          </defs>
+          <g fill="none" stroke-linecap="round">
+            <ellipse cx="300" cy="477" rx="224" ry="39" stroke="#398af5" opacity=".23"/>
+            <ellipse cx="300" cy="477" rx="166" ry="26" stroke="#4494ff" opacity=".44"/>
+            <path class="route" d="M73 368C-12 330 21 190 99 230S1 354 104 372C208 391 393 382 514 332S595 213 547 224S525 292 563 249Q604 202 516 148"
+              stroke="#79bcff" stroke-width="3" stroke-dasharray="6 11"/>
+            <circle cx="73" cy="368" r="11" fill="#0b2556" stroke="#70baff" stroke-width="3"/>
+            <circle cx="73" cy="368" r="4" fill="#ffcf36"/>
+          </g>
+          <g class="pin">
+            <ellipse cx="516" cy="147" rx="15" ry="4" fill="#62aeff" opacity=".55"/>
+            <g transform="translate(516 140) rotate(12)">
+              <path d="M0 0Q-38-42-38-63a38 38 0 0 1 76 0Q38-42 0 0Z" fill="#e38112"/>
+              <path d="M0 0Q-35-41-35-63a35 38 0 1 1 70 0Q35-43 0 0Z" fill="url(#pin)"/>
+              <ellipse cy="-64" rx="15" ry="16" fill="#bb6705"/>
+              <ellipse cy="-62" cx="1" rx="14" ry="14" fill="#0b295c"/>
+            </g>
+          </g>
+          <g fill="#85c3ff">
+            <use href="#spark" x="108" y="129"/>
+            <use href="#spark" x="527" y="403"/>
+            <circle cx="145" cy="89" r="3"/><circle cx="493" cy="421" r="3"/>
+            <circle cx="425" cy="76" r="3"/><circle cx="50" cy="173" r="2.5"/>
+          </g>
+          <g fill="#ffcf36"><use href="#spark" x="152" y="182"/><use href="#spark" x="441" y="163"/></g>
+        </svg>
+        <picture>
+          <source media="(prefers-reduced-motion: no-preference)" srcset="/assets/pingo-mapa-animado.webp">
+          <img src="/assets/pingo-mapa.webp" width="600" height="600" alt="Pingo procurando o caminho em um mapa dobrado.">
+        </picture>
+      </div>
     </main>
   </body>
 </html>

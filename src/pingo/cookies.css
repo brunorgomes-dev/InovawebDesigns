@@ -1,0 +1,108 @@
+.pingo-cookie-open, .pingo-cookies button { cursor: pointer; }
+.pingo-cookie-open { text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+.pingo-cookie-open:hover { color: white; }
+body:has(.pingo-cookies[open]) { overflow: hidden; }
+body:has(.pingo-cookies[open]) :is(.pingo-help, .pingo-arrival) { visibility: hidden; }
+.pingo-cookies {
+  position: fixed;
+  margin: auto;
+  width: min(420px, 100vw - 32px);
+  max-height: calc(100dvh - 36px);
+  padding: 18px 26px 14px;
+  border-radius: 22px;
+  background: white;
+  color: var(--navy);
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.5;
+  box-shadow: 0 24px 80px #020a1f52;
+  overscroll-behavior: contain;
+}
+.pingo-cookies::backdrop { background: #020d24b8; }
+.pingo-cookies img { display: block; }
+.pingo-cookies h2 {
+  margin-bottom: 10px;
+  font-weight: 800;
+  font-size: clamp(20px, 5.3vw, 24px);
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  outline: none;
+  text-wrap: balance;
+}
+.pingo-cookies p { color: #364d69; text-wrap: pretty; }
+.pingo-cookies .cookie-note { margin-top: 10px; color: #53677e; font-size: 14px; }
+.cookie-actions { display: flex; gap: 12px; margin-top: 21px; }
+.cookie-actions button {
+  flex: 1;
+  padding: 11px 6px;
+  font-weight: 700;
+  background: var(--soft);
+  border: 1px solid #c8d9f5;
+  color: #154fc2;
+  border-radius: 9px;
+  min-height: 46px;
+}
+.cookie-actions button:hover { background: #e4eeff; border-color: var(--blue); }
+.cookie-close {
+  position: absolute;
+  z-index: 1;
+  right: 8px;
+  top: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #40577b;
+}
+.cookie-close:hover { background: var(--soft); }
+.cookie-custom { min-height: 44px; margin-top: 6px; color: #154fc2; font-weight: 600; }
+.cookie-custom:hover { text-decoration: underline; }
+.cookie-setting {
+  text-align: left;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  background: var(--soft);
+  padding: 12px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.cookie-setting small { display: block; font-weight: 400; font-size: 13px; color: #526581; }
+.cookie-setting input {
+  appearance: none;
+  flex: none;
+  width: 44px;
+  padding: 3px;
+  border-radius: 22px;
+  background: #65778c;
+  cursor: pointer;
+}
+.cookie-setting input::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+}
+.cookie-setting input:checked { background: var(--blue); }
+.cookie-setting input:checked::before { transform: translateX(20px); }
+@media (forced-colors: active) {
+  .cookie-setting input { appearance: auto; }
+  .cookie-setting input::before { display: none; }
+}
+.pingo-cookies :is(input,button):focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pingo-cookies[open] { animation: cookies-in .23s ease-out; }
+  .pingo-cookies[open] img { animation: biscuit-in .55s ease-in-out; transform-origin: center 90%; }
+}
+@keyframes cookies-in { from { transform: translateY(12px); opacity: 0; } }
+@keyframes biscuit-in { 0% { transform: rotate(-7deg); } 60% { transform: rotate(4deg); } }
+@media (max-height: 530px) {
+  .pingo-cookies { padding: 12px 20px; }
+  .pingo-cookies img { width: 64px; }
+  .cookie-actions { margin-top: 12px; }
+}

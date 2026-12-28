@@ -12,6 +12,7 @@ logs/
 .tmp-*
 
 # Ambiente e ferramentas locais
+/src/AnalyticsPreview.tsx
 .env*
 !.env.example
 .vercel/
