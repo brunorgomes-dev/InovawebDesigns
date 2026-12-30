@@ -1,12 +1,11 @@
 import arrival from './arrival.webp'
 
-const entranceMotion = '(prefers-reduced-motion: no-preference)'
-export const motionQuery = '(min-width: 641px) and (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)'
+export const motionQuery = '(prefers-reduced-motion: no-preference)'
 
 export function shouldArrive() {
   if (import.meta.env.DEV && new URLSearchParams(location.search).get('cookies') === '1') return false
   if (document.querySelector('.pingo-cookies[open]')) return false
-  return matchMedia(entranceMotion).matches
+  return matchMedia(motionQuery).matches
 }
 
 function ease(t: number) {
@@ -95,7 +94,7 @@ function createScene(canvas: HTMLCanvasElement, logo: HTMLImageElement, end: DOM
 
 export function startArrival(canvas: HTMLCanvasElement, mascot: SVGSVGElement, finish: (wave: boolean) => void) {
   const logo = document.querySelector<HTMLImageElement>('.site-header .brand img')
-  const enabled = matchMedia(entranceMotion)
+  const enabled = matchMedia(motionQuery)
   if (document.hidden) {
     // A background tab gets its entrance when the visitor actually sees it.
     let cleanup: (() => void) | undefined

@@ -35,7 +35,9 @@ export default function PingoPreview() {
   const [open, setOpen] = useState(false)
   const [flipping, setFlipping] = useState(false)
   const [arriving, setArriving] = useState(() => !previewSleep && shouldArrive())
-  const [breathing, setBreathing] = useState(false)
+  const [motionEnabled, setMotionEnabled] = useState(false)
+  const [breathReady, setBreathReady] = useState(false)
+  const breathing = motionEnabled && breathReady
   const pose = useRef<SVGImageElement>(null)
   const [waving, setWaving] = useState<false | 'hover' | 'arrival' | 'finish'>(false)
   const [phase, setPhase] = useState<SleepPhase>('awake')
@@ -47,6 +49,19 @@ export default function PingoPreview() {
   const available = free && !open && !dizzy.active && !winking
   const { hopping, finishHop } = useLoadingHop(mascot, available, idle, pose, breathing)
   useContactMotion(mascot, breathing && available && !hopping, idle)
+
+  // Keep the small, static pose visible until all idle frames are decoded.
+  useEffect(() => {
+    if (!motionEnabled || breathReady) return
+    let active = true
+    const image = new Image()
+    image.fetchPriority = 'low'
+    image.src = breath
+    image.decode().then(() => {
+      if (active) setBreathReady(true)
+    }).catch(() => { /* The static pose and chat remain usable. */ })
+    return () => { active = false }
+  }, [motionEnabled, breathReady])
 
   useEffect(() => {
     if (waveReady || (!arriving && !waving)) return
@@ -85,6 +100,9 @@ export default function PingoPreview() {
     let wakeTimer: number
     const busy = '[data-pointing], [data-arriving], [data-help], [data-dizzy], [data-flipping], [data-winking], [data-hopping]'
     let pointer: { x: number; y: number } | undefined
+    let touchScrollY: number | undefined
+    let scrollDirection = 0
+    let glanceTimer: number
     const enabled = matchMedia(motionQuery)
     const lids = svg.querySelectorAll<SVGPathElement>('#pingo-lids path')
     let blinkTimer: number
@@ -154,6 +172,7 @@ export default function PingoPreview() {
         clearTimeout(wakeTimer)
         if (event.target instanceof Element && event.target.closest('.pingo-launch')) lowerArm()
       }
+      if (event?.type === 'scroll' && event.target === document) followScroll()
       lastActivity = performance.now()
       // Wait for the last wake pose before restarting idle and blink timers.
       if (idleTimer !== undefined) return
@@ -184,17 +203,44 @@ export default function PingoPreview() {
       setWaving(false)
       setPhase('awake')
       const active = enabled.matches && !document.hidden
-      setBreathing(active)
+      setMotionEnabled(active)
       if (active) recordActivity()
     }
 
     function reset() {
+      clearTimeout(glanceTimer)
+      touchScrollY = undefined
       overPingo = false
       waveAfterWake = false
       clearTimeout(wakeTimer)
       pointer = undefined
       pupils.style.transform = ''
       svg.style.removeProperty('--pingo-brow-offset')
+    }
+
+    function holdGlance() {
+      touchScrollY = window.scrollY
+      clearTimeout(glanceTimer)
+      glanceTimer = window.setTimeout(reset, 1250)
+    }
+
+    // Native panning cancels pointermove. Follow the content during the swipe and inertia.
+    function followScroll() {
+      if (touchScrollY === undefined) return
+      const delta = window.scrollY - touchScrollY
+      if (Math.abs(delta) < 3) return
+      const direction = Math.sign(delta)
+      if (direction !== scrollDirection) {
+        scrollDirection = direction
+        pupils.style.transform = `translate(-8px, ${-21 * direction}px)`
+        svg.style.removeProperty('--pingo-brow-offset')
+      }
+      holdGlance()
+    }
+
+    function leave(event: PointerEvent) {
+      // Touch pointers leave the document on release, before the eyes can turn.
+      if (event.pointerType === 'mouse') reset()
     }
 
     function greet() {
@@ -224,8 +270,40 @@ export default function PingoPreview() {
       animation.currentTime = Number(timing.duration) * (1 - .22 * Math.max(.5, row - .25) / 20)
     }
 
+    function lookAt(event: PointerEvent) {
+      const { left, top, width } = svg.getBoundingClientRect()
+      if (!width) return
+
+      // The model's eyes sit at y=458 in a 1000-unit square.
+      const dx = event.clientX - left - width / 2
+      const dy = event.clientY - top - width * 0.458
+      const radius = Math.hypot(dx, dy)
+      const distance = Math.hypot(radius, width * 0.75)
+      pupils.style.transform = `translate(${dx * 23 / distance}px, ${dy * 24 / distance}px)`
+
+      // Ease into the curious expression over one mascot width.
+      const near = Math.min(1, Math.max(0, 1.45 - radius / width))
+      const lift = near * near * (3 - 2 * near)
+      svg.style.setProperty('--pingo-brow-offset', `${-24 * lift}px`)
+      return { left, top, width, radius }
+    }
+
     function follow(event: PointerEvent) {
-      if (!event.isTrusted || event.pointerType !== 'mouse' || !enabled.matches || document.hidden) return
+      if (!event.isTrusted || !enabled.matches || document.hidden) return
+      const down = event.type === 'pointerdown'
+      if (down) recordActivity(event)
+      if (!event.isPrimary) return
+      if (event.pointerType !== 'mouse') {
+        if (!event.buttons) return
+        if (down) reset()
+        else recordActivity(event)
+        lookAt(event)
+        scrollDirection = 0
+        holdGlance()
+        return
+      }
+      if (touchScrollY !== undefined) reset()
+      if (down) return
       // Measure from the last accepted position so slow deliberate motion adds up.
       if (motion.active) {
         const dx = pointer ? event.clientX - pointer.x : event.movementX
@@ -237,21 +315,10 @@ export default function PingoPreview() {
       }
       pointer = { x: event.clientX, y: event.clientY }
       recordActivity()
-      const { left, top, width } = svg.getBoundingClientRect()
-      if (!width) return
-
-      // The model's eyes sit at y=458 in a 1000-unit square.
-      const dx = event.clientX - left - width / 2
-      const dy = event.clientY - top - width * 0.458
-      const radius = Math.hypot(dx, dy)
+      const gaze = lookAt(event)
+      if (!gaze) return
+      const { left, top, width, radius } = gaze
       if (radius < width && waveSheet.current) void loadSheet(waveSheet.current, wave)
-      const distance = Math.hypot(radius, width * 0.75)
-      pupils.style.transform = `translate(${dx * 23 / distance}px, ${dy * 24 / distance}px)`
-
-      // Ease into the curious expression over one mascot width.
-      const near = Math.min(1, Math.max(0, 1.45 - radius / width))
-      const lift = near * near * (3 - 2 * near)
-      svg.style.setProperty('--pingo-brow-offset', `${-24 * lift}px`)
 
       // Use the resting silhouette so a moving arm can't trigger a second wave.
       const inside = radius < width * 0.5 && silhouette.isPointInFill({
@@ -270,13 +337,14 @@ export default function PingoPreview() {
       }
     }
 
-    const activityEvents = ['pointerdown', 'keydown', 'scroll', 'wheel']
+    const activityEvents = ['keydown', 'scroll', 'wheel']
     for (const event of activityEvents) {
       window.addEventListener(event, recordActivity, { passive: true, capture: true })
     }
+    window.addEventListener('pointerdown', follow, { passive: true, capture: true })
     window.addEventListener('pointermove', follow, { passive: true })
     window.addEventListener('blur', reset)
-    document.documentElement.addEventListener('pointerleave', reset)
+    document.documentElement.addEventListener('pointerleave', leave)
     syncMotion()
     enabled.addEventListener('change', syncMotion)
     document.addEventListener('visibilitychange', syncMotion)
@@ -286,9 +354,10 @@ export default function PingoPreview() {
       for (const event of activityEvents) {
         window.removeEventListener(event, recordActivity, true)
       }
+      window.removeEventListener('pointerdown', follow, true)
       window.removeEventListener('pointermove', follow)
       window.removeEventListener('blur', reset)
-      document.documentElement.removeEventListener('pointerleave', reset)
+      document.documentElement.removeEventListener('pointerleave', leave)
       enabled.removeEventListener('change', syncMotion)
       document.removeEventListener('visibilitychange', syncMotion)
     }
